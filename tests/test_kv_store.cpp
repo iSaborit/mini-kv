@@ -110,7 +110,6 @@ namespace {
 }  // namespace
 
 int main() {
-    // Descomenta cada bloque conforme vayas implementando src/kv_store.cpp:
     test_basic_crud();
     test_lru_eviction_and_refresh();
     test_ttl_and_update_expiry();
@@ -118,6 +117,6 @@ int main() {
     test_expired_frees_slot_before_lru();
     test_wal_roundtrip_and_compact();
 
-    std::cout << "Template listo. Descomenta los tests en tests/test_kv_store.cpp para empezar.\n";
+    std::cout << "All tests passed.\n";
     return 0;
 }

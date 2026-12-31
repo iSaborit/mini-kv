@@ -11,7 +11,8 @@ KvStore::KvStore(std::size_t capacity) : capacity_(capacity) { stats_.capacity =
 
 bool KvStore::set(const std::string &key, const std::string &value, int64_t now_sec,
                   std::optional<int64_t> ttl_sec) {
-    if (ttl_sec <= 0 && ttl_sec.has_value()) {
+    if (ttl_sec.has_value() && *ttl_sec <= 0) {
+        del(key, now_sec);
         return false;
     }
 
