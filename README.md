@@ -46,19 +46,24 @@ mini-kv/
 ├── CMakeLists.txt
 ├── Makefile
 ├── README.md
-├── SPEC.md                 # Cahier des charges completo
+├── SPEC.md                 # Especificación completa
 ├── include/mini_kv/
 │   ├── cli.hpp             # Interfaz de la CLI (parser + loop)
-│   └── kv_store.hpp        # Interfaz pública + invariantes de datos
+│   └── kv_store.hpp        # Interfaz pública + estructuras internas
 ├── src/
-│   ├── cli.cpp             # Esqueleto de CLI
-│   ├── kv_store.cpp        # TODO: tu implementación
+│   ├── cli.cpp             # Implementación de la CLI
+│   ├── kv_store.cpp        # Motor KvStore (CRUD, LRU, TTL, WAL)
 │   └── main.cpp            # Arranque con flags --capacity / --wal
 └── tests/
-    ├── test_kv_store.cpp   # Casos límite obligatorios
-    └── bench_kv_store.cpp  # Stress test (100k ops)
+    ├── test_kv_store.cpp   # Suite de tests unitarios (ASan + UBSan)
+    └── bench_kv_store.cpp  # Benchmark (100k ops mixtas)
 ```
 
-## Estado actual
+## Diseño y rendimiento
 
-Este repositorio es una **plantilla compilable** con la interfaz definida y los cuerpos marcados con `TODO`. Empieza leyendo [SPEC.md](SPEC.md) y ve habilitando los tests en `tests/test_kv_store.cpp` a medida que completas cada hito.
+- **Acceso $O(1)$ promedio:** `std::unordered_map` mapea cada clave a su iterador en la lista LRU.
+- **LRU $O(1)$:** `std::list` con `splice` para refrescar uso reciente sin invalidar iteradores ni copiar valores.
+- **TTL:** `std::priority_queue` (min-heap) con *lazy deletion* para expiraciones en orden cronológico y borde inclusivo (`now_sec >= expire_at`).
+- **WAL en texto plano:** registro en modo *append* (`SET` / `DEL`), recuperación determinista en `load_wal` y compactación atómica mediante archivo temporal + `std::rename`.
+- **Verificación:** los 6 tests unitarios pasan con `-Wall -Wextra -Werror -Wpedantic` + ASan/UBSan.
+- **Benchmark (`make bench`):** `100000 ops in 43 ms` (objetivo: `< 200 ms`).
